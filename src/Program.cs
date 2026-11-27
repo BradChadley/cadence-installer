@@ -14,6 +14,7 @@ public static class Program
     /// --check &lt;folder&gt;      no window: downloads and checks Cadence into the folder, prints what it found (exit 0 = all good)
     ///   --no-api             (with --check) reads the releases the way used when GitHub's API is busy
     ///   --tamper             (with --check) spoils the download after it arrives: the check must then refuse it
+    /// --open-test &lt;folder&gt;  no window: opens a stand-in Cadence in the folder the way Open does (never the real one)
     /// --shot &lt;state&gt; &lt;png&gt;  draws the window in a made-up state into a picture and quits (for checking the look)
     /// </summary>
     [STAThread]
@@ -23,6 +24,8 @@ public static class Program
         var at = Array.IndexOf(args, "--check");
         if (at >= 0 && at + 1 < args.Length)
             return CheckMode.Run(args[at + 1], args.Contains("--no-api"), args.Contains("--tamper")).GetAwaiter().GetResult();
+        var openTest = Array.IndexOf(args, "--open-test");
+        if (openTest >= 0 && openTest + 1 < args.Length) return OpenTest.Run(args[openTest + 1]);
         var health = Array.IndexOf(args, "--health");
         if (health >= 0 && health + 1 < args.Length) return HealthTest.Run(args[health + 1]);
         var test = Array.IndexOf(args, "--test-run");

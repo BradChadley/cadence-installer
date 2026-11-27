@@ -640,11 +640,19 @@ public sealed class MainWindow : Window
         }
     }
 
-    void Open()
+    bool opening;
+    /// <summary>Open, at the end: starts Cadence on its own (as the signed-in person, never elevated), and once it is running the installer closes.</summary>
+    async void Open()
     {
-        if (app.Here is not { } h) return;
-        try { Process.Start(new ProcessStartInfo(h.Exe) { UseShellExecute = true, WorkingDirectory = h.Folder })?.Dispose(); }
-        catch (Exception e) { Log.Write($"open {h.Exe}: {e.Message}"); }
+        if (opening || closing.IsCancellationRequested || app.Here is not { } h) return;
+        opening = true;
+        card.Say("Opening Cadence", Ink.Soft);
+        bool started;
+        try { started = await Launch.Start(h.Exe, h.Folder, "Cadence", ct: closing.Token); }
+        catch (OperationCanceledException) { return; }
+        finally { opening = false; }
+        if (started) { Close(); return; }
+        card.Say("Cadence didn't start. Open it from your Start menu, or try again.", Ink.Amber, "", ("Try again", Open));
     }
 
     static void Browse(string target)

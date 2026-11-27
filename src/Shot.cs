@@ -6,7 +6,7 @@ namespace BradleysApps;
 
 /// <summary>
 /// --shot &lt;state&gt; &lt;png&gt;: the window in a made-up state, drawn into a picture, then closed. For checking the look
-/// without touching the network or the PC. States: fresh, here, tool, tool-off, tool-closing, tool-left, installing, checking, done, error, damaged, repaired, open.
+/// without touching the network or the PC. States: fresh, here, tool, tool-off, tool-closing, tool-left, installing, checking, done, error, damaged, repaired, open, opening, open-failed.
 /// </summary>
 static class Shot
 {
@@ -76,6 +76,20 @@ static class Shot
                 w.SetHeading("All set", "You'll find it in your Start menu.");
                 w.SetButton("Close", None); w.SetFoot("");
                 card.Done("Repaired, version 0.30.0.", ("Open", None));
+                break;
+            case "opening":
+                w.SetHeading("All set", "You'll find it in your Start menu.");
+                w.SetButton("Close", None); w.SetFoot("");
+                card.Done("Installed, version 0.30.0.", ("Open", None));
+                await Wait(300);
+                card.Say("Opening Cadence", Ink.Soft);
+                break;
+            case "open-failed":
+                w.SetHeading("All set", "You'll find it in your Start menu.");
+                w.SetButton("Close", None); w.SetFoot("");
+                card.Done("Installed, version 0.30.0.", ("Open", None));
+                await Wait(300);
+                card.Say("Cadence didn't start. Open it from your Start menu, or try again.", Ink.Amber, "", ("Try again", None));
                 break;
             case "open":
                 card.Say("Close Cadence first, then click Install.", Ink.Amber);
